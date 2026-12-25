@@ -18,7 +18,7 @@ const mk=(W,H,C,bands,texts)=>p.evaluate(([W,H,C,bands,texts])=>{
 const sv=(n,u)=>fs.writeFileSync('/home/user/design2/up/'+n+'.webp',Buffer.from(u.split(',')[1],'base64'));
 const C={s:14,d:{r:'#b5121f',w:'#e3cfc9',p:'#d9809f',g:'#074a36'},under:'#a5101c',r:'#e4202c',w:'#fff6f2',p:'#ffb0cb',g:'#0b6b4f'};
 sv('k-web',await mk(160,72,C,[['pee',2,'r','p'],['rose',9,'w','r','g'],['pee',32,'r','p'],['dia',61,'g','p','w'],['line',59,'r','w'],['line',71,'r','w']],[['오늘은 뭐 뜨지',80,35,22,'w']]));
-sv('k-phone',await mk(49,58,C,[['pee',9,'r','p'],['rose',36,'w','r','g']].slice(1),[['오늘은',24,2,15,'w'],['뭐 뜨지',24,18,14,'w']]));
+sv('k-phone2',await mk(66,78,{...C,s:12},[['rose',56,'w','r','g'],['line',52,'r','p']],[['오늘은',33,3,21,'w'],['뭐 뜨지',33,27,19,'w']]));
 sv('k-band',await mk(96,21,C,[['rose',0,'w','r','g']],[]));
 sv('k-dia',await mk(100,9,C,[['dia',0,'g','p','w']],[]));
 await b.close()})()

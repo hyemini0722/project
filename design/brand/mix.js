@@ -21,9 +21,11 @@ k=>[S(J.p(12,10,72,36)+'M48 64V95'),...at([S(J.r(16,10,64,50))],1),S('M5 64H86C1
 k=>[...nd([7,45,44,1],k),...nd([57,45,20,1],k),S(v(84,5,42)+J.r(18,58,66,37)),...at([...bl(48,20,20,k),S('M5 54H91'+J.n(20,68,60,27))],1)],
 k=>[S(J.s(5,8,54,36)+v(84,5,42)),S(J.r(18,58,66,37,'H84C104 95 98 70 109 70Q120 70 120 80V86Q120 95 129 95H186'),'a'),...at([...bl(48,20,20,k),S('M5 54H91')],1)]]};
 const NM=['떠봄','실컷','푸르시오','실은'];
-const pack=(ls,w)=>{const m={};for(const l of ls){const s=l.s?n1(l.s*(w?.46:1)):0,key=l.r+s;(m[key]=m[key]||{d:'',r:l.r,s:+s}).d+=l.d}return Object.values(m)};
+const pack=(ls,w)=>{const m={};for(const l of ls){const s=l.s?n1(l.s*(w===1?.46:w||1)):0,key=l.r+s;(m[key]=m[key]||{d:'',r:l.r,s:+s}).d+=l.d}return Object.values(m)};
 /* [이름][글씨체][그림] = {vb,w,h,l} */
 const MIX=NM.map((n,i)=>[0,1].map(w=>[0,1,2,3].map(p=>{
 if(!p){const q=M.WM[w?4:2][i];return{x:0,y:0,w:q.w,h:q.h,l:[{d:q.d,r:'h',s:q.s}]}}
 const l=pack(make[n][p-1](w?.5:1),w),W=n.length*104+(n==='푸르시오'&&p===1?48:0)+(n==='떠봄'&&p===2?12:4);return{x:-6,y:-8,w:W,h:116,l}})));
-module.exports={MIX,NM,max:Math.max(...MIX.flat(2).map(o=>o.l.length))};
+/* 작은 크기용: 선 굵기를 k배로 */
+const build=(n,p,k)=>pack(make[n][p-1](k),k);
+module.exports={build,MIX,NM,max:Math.max(...MIX.flat(2).map(o=>o.l.length))};

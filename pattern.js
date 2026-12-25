@@ -22,8 +22,8 @@
     kids: [[53, 45.5, 32.5, 23.5, 17.5, 10.5], [58.5, 49.5, 36, 25, 19, 12], [63.5, 52, 39, 26, 20.5, 12.5], [67, 56, 43, 27, 21.5, 14], [71, 61, 47, 28.5, 22, 15.5], [76, 66, 50, 30.5, 23, 16.5]],
   };
   const HEADS = [['아기', 45], ['유아', 49], ['어린이', 52], ['성인 여성', 55], ['성인 남성', 58]];
-  const FLATS = { scarf: [20, 170], blanket: [90, 110], cushion: [45, 45], bag: [32, 34] };
-  const ITEMS = { sweater: '스웨터', cardigan: '가디건', vest: '조끼', hat: '비니', scarf: '목도리', bag: '가방', cushion: '쿠션 커버', blanket: '담요' };
+  const FLATS = { coaster: [11, 11], headband: [9, 46], scarf: [20, 170], blanket: [90, 110], cushion: [45, 45], bag: [32, 34] };
+  const ITEMS = { sweater: '스웨터', cardigan: '가디건', vest: '조끼', hat: '비니', scarf: '목도리', bag: '가방', cushion: '쿠션 커버', blanket: '담요', headband: '헤어밴드', coaster: '컵받침' };
   const TEX = { stock: '메리야스뜨기', garter: '가터뜨기', rib1: '1×1 고무뜨기', rib2: '2×2 고무뜨기', moss: '멍석뜨기' };
   const GARMENT = { sweater: 1, cardigan: 1, vest: 1 };
 
@@ -128,7 +128,7 @@
       if (this.isRib(r)) return 0;
       const m = this.motif;
       if (m) { const h = m.rows.length, y = h - 1 - (r - m.row), i = x - m.x; if (y >= 0 && y < h && i >= 0 && i < m.rows[0].length) { const c = +m.rows[y][i]; if (c) return Math.min(c, ctx.nColors - 1); } }
-      if (ctx.stripe) return Math.floor((r - this.ribRows - 1) / ctx.stripe) % 2;
+      if (ctx.stripe) return Math.floor((r - this.ribRows - 1) / ctx.stripe) % ctx.nStripe;
       return 0;
     }
   }
@@ -138,7 +138,7 @@
     const S = cm => cm * gs / 10, R = cm => even(cm * gr / 10);
     const cmS = n => n * 10 / gs, cmR = n => n * 10 / gr;
     const garment = !!GARMENT[o.item], notes = [], pieces = [], finish = [], dims = [];
-    const ctx = { stripe: o.stripe ? R(o.stripeCm || 3) : 0, nColors: Math.max(1, o.colors.length) };
+    const ctx = { stripe: o.stripe ? R(o.stripeCm || 3) : 0, nColors: Math.max(1, o.colors.length), nStripe: Math.max(2, Math.min(o.stripeN || 2, o.colors.length)) };
     if (ctx.stripe && ctx.nColors < 2) ctx.stripe = 0;
     let tex = o.tex, cab = 0, extraSts = 0;
     const ribT = tex === 'rib1' || tex === 'moss' ? 'rib1' : 'rib2';
@@ -333,12 +333,12 @@
     } else {
       let [w, h] = [o.w, o.h]; const it = o.item;
       if (it === 'cushion') { w -= 2; h -= 2; }
-      const border = tex === 'stock' && (it === 'scarf' || it === 'blanket') ? Math.max(3, Math.round(S(2))) : 0;
+      const border = tex === 'stock' && (it === 'scarf' || it === 'blanket' || it === 'coaster') ? Math.max(3, Math.round(S(2))) : 0;
       let n = fit(S(w), tex === 'stock' ? 'rib2' : tex); const T = R(h);
       if (n < 6) throw new Error('폭이 너무 좁아요.');
       if (o.cables) { cab = Math.max(0, Math.min(o.cables, Math.floor((n - 2 * border + 2) / 12))); if (cab < o.cables) notes.push(cab ? `이 폭에서는 꽈배기가 ${cab}줄까지 들어가요.` : '이 폭에는 꽈배기를 넣을 자리가 없어서 뺐어요.'); n += 2 * cab; }
       const top = it === 'bag' ? R(3) : 0;
-      const p = new Piece('panel', { scarf: '목도리', blanket: '담요', cushion: '앞면과 뒷면', bag: '가방 몸판' }[it], n, T, { tex, border, topRib: top, ribTex: ribT, copies: it === 'cushion' || it === 'bag' ? 2 : 1 });
+      const p = new Piece('panel', { scarf: '목도리', blanket: '담요', cushion: '앞면과 뒷면', bag: '가방 몸판', headband: '헤어밴드', coaster: '컵받침' }[it], n, T, { tex, border, topRib: top, ribTex: ribT, copies: it === 'cushion' || it === 'bag' ? 2 : 1 });
       if (cab) { const st = Math.round((n - (cab * 10 + (cab - 1) * 2)) / 2); for (let i = 0; i < cab; i++) p.cables.push(st + i * 12); }
       if (o.motif && !cab) { const mh = o.motif.length, long = it === 'scarf', bottom = long ? R(6) + 1 : Math.max(3, Math.round((T - top - mh) / 2)); motifOn(p, bottom, n / 2, T - top - bottom); }
       castStep(p, y.needle);
@@ -352,13 +352,14 @@
         castStep(s, y.rib); s.steps.push({ from: 1, to: sT, t: `모든 단을 겉뜨기로 ${sT}단 떠요.` }); stepsEnd(s, ''); s.note = '같은 것을 2장 떠요.'; s.dim = { w: cmS(c), h: cmR(sT), rib: 0 }; pieces.push(s);
         finish.push('몸판 2장을 겉면끼리 맞대고 옆선과 바닥을 꿰맨 뒤 뒤집어요.', '손잡이 끝을 입구 안쪽에 3cm쯤 겹쳐 단단히 꿰매요.', '늘어나지 않게 안감 천을 덧대면 오래 써요.');
       } else if (it === 'cushion') finish.push('2장을 겉면끼리 맞대고 세 변을 꿰매 뒤집어요.', '솜을 넣고 남은 한 변을 꿰매거나 지퍼를 달아요.');
+      else if (it === 'headband') finish.push('짧은 두 변을 맞대고 꿰매 고리로 만들어요.', '실 끝을 안쪽으로 숨겨요.');
       else finish.push('실 끝을 안쪽으로 숨겨요.', '물에 적셔 치수대로 펴서 말려요(블로킹).');
       dims.push(['폭', r1(p.dim.w)], ['길이', r1(p.dim.h)]);
     }
 
     for (const p of pieces) {
       const at = r => p.steps.find(s => r >= s.from && r <= s.to && s.to > s.from), m = p.motif;
-      if (ctx.stripe && !p.plain) at(p.ribRows + 1).t += ` 줄무늬는 여기서부터 ${ctx.stripe}단마다 바탕색과 배색 1을 번갈아 떠요.`;
+      if (ctx.stripe && !p.plain) at(p.ribRows + 1).t += ` 줄무늬는 여기서부터 ${ctx.stripe}단마다 ${ctx.nStripe > 2 ? '바탕색, 배색 1, 배색 2 순서로' : '바탕색과 배색 1을 번갈아'} 떠요.`;
       if (m) at(m.row).t += ` 배색 그림은 ${m.row}~${m.row + m.rows.length - 1}단이고, 겉면에서 볼 때 오른쪽 끝에서 ${p.cast - m.x - m.rows[0].length + 1}번째 코부터 ${m.rows[0].length}코 너비예요. 도안 그림의 색대로 떠요.`;
     }
     pieces.forEach(p => p.build(p.plain ? { stripe: 0, nColors: 1 } : ctx));
@@ -370,6 +371,42 @@
     if (tex === 'stock' && o.item === 'bag') notes.push('가방은 촘촘해야 덜 늘어나요. 표보다 한 호수 가는 바늘로 게이지를 다시 재 보세요.');
     return { pieces, finish, dims, notes, yarn, sts, gs, gr, y, L, ctx, cab, tex };
   }
-  const api = { YARNS, SIZES, BODY, HEADS, FLATS, ITEMS, TEX, GARMENT, make, spread, body };
+  // 남은 실로 뜰 수 있는 것 찾기. stash: [{ color, yarn, g }]
+  // 굵기가 같은 실끼리만 섞고, 색마다 필요한 양이 가진 양을 넘지 않는 것만 고른다.
+  function fromStash(stash) {
+    const ok = [], near = [], base = { neck: 'round', fit: 'regular', length: 'regular', sleeve: 'long', cables: 0, motif: null, stripeCm: 3 };
+    const PLANS = [
+      { item: 'sweater', group: 'women', size: '55', chest: 85, tex: 'stock', label: '스웨터 55' },
+      { item: 'vest', group: 'women', size: '55', chest: 85, tex: 'stock', label: '조끼 55' },
+      { item: 'sweater', group: 'kids', size: '키 100', chest: 57, tex: 'stock', label: '어린이 스웨터 키 100' },
+      { item: 'vest', group: 'kids', size: '키 100', chest: 57, tex: 'stock', label: '어린이 조끼 키 100' },
+      { item: 'cushion', w: 45, h: 45, tex: 'stock', label: '쿠션 커버 45cm' },
+      { item: 'bag', w: 32, h: 34, tex: 'moss', label: '가방' },
+      { item: 'scarf', w: 20, tex: 'garter', label: '목도리', hs: [180, 160, 140, 120, 100] },
+      { item: 'hat', head: 55, tex: 'stock', label: '성인 비니' },
+      { item: 'hat', head: 49, tex: 'stock', label: '유아 비니' },
+      { item: 'headband', w: 9, h: 46, tex: 'rib1', label: '헤어밴드' },
+      { item: 'coaster', w: 11, h: 11, tex: 'garter', label: '컵받침' },
+    ];
+    for (const yarn in YARNS) {
+      const own = stash.filter(s => s.yarn === yarn && s.g > 0).sort((a, b) => b.g - a.g).slice(0, 3); if (!own.length) continue;
+      const have = own.map(s => s.g * YARNS[yarn].m100 / 100), total = own.reduce((a, s) => a + s.g, 0);
+      for (const p of PLANS) {
+        let hit = null, miss = null;
+        for (const h of p.hs || [p.h]) for (let n = 1; n <= own.length && !hit; n++) {
+          // 많이 남은 실을 바탕색으로
+          const o = { ...base, ...p, h, yarn, colors: own.slice(0, n).map(s => s.color), stripe: n > 1, stripeN: n }; let r; try { r = make(o); } catch (e) { continue; }
+          if (r.yarn.length < n) continue;
+          const lack = r.yarn.reduce((a, q) => a + Math.max(0, q.m - have[q.c]), 0) / YARNS[yarn].m100 * 100, need = r.yarn.reduce((a, q) => a + q.m, 0) / YARNS[yarn].m100 * 100;
+          const c = { plan: o, label: p.hs ? `${p.label} ${h}cm` : p.label, yarn, n, need: Math.ceil(need), lack: Math.ceil(lack / 5) * 5, total };
+          if (!lack) hit = c; else if (!miss || lack < miss.lack) miss = c;
+        }
+        if (hit) ok.push(hit); else if (miss && miss.lack <= Math.max(30, miss.need * 0.35)) near.push(miss);
+      }
+    }
+    ok.sort((a, b) => b.need - a.need); near.sort((a, b) => a.lack - b.lack);
+    return { ok, near };
+  }
+  const api = { fromStash, YARNS, SIZES, BODY, HEADS, FLATS, ITEMS, TEX, GARMENT, make, spread, body };
   if (typeof module !== 'undefined') module.exports = api; else root.Knit = api;
 })(this);

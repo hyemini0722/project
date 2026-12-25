@@ -1,54 +1,56 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>사진으로 뜨개 도안</title>
-<meta name="claude:search" content="대바늘 뜨개 도안 생성기. 옷이나 소품 사진을 올리고 사이즈(44, 55, 66 등)를 고르면 콧수와 단수가 계산된 도안 그림, 글 도안, 뜨는 순서 영상, 실과 바늘 추천이 나온다. 분홍 바탕에 뜨개 옷 그림이 있는 도구 페이지. Knitting pattern generator from a photo.">
+<meta name="claude:search" content="대바늘 뜨개 도안 생성기. 옷이나 소품 사진을 올리고 사이즈(44, 55, 66 등)를 고르면 콧수와 단수가 계산된 도안 그림, 글 도안, 뜨는 순서 영상, 실과 바늘 추천이 나온다. 남은 자투리 실의 무게를 넣으면 뜰 수 있는 것도 추천한다. 흰색과 회색 바탕에 뜨개 옷 그림이 있는 도구 페이지. Knitting pattern generator from a photo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@300;400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1f0d14);--ink:light-dark(#3a0d1d,#fbe6ec);--soft:light-dark(#7a4a59,#cfa3b0);--pink:light-dark(#f9c6d3,#4a1a2b);--pale:light-dark(#fdeaf0,#32131f);--line:light-dark(#e9b9c6,#6b3245);--hot:light-dark(#c8283c,#ff7d84);--onhot:light-dark(#fff,#2a0a12)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161616);--ink:light-dark(#141414,#f1f0ed);--soft:light-dark(#5c5c5a,#b3b2ad);--pink:light-dark(#d9d8d4,#2a2a28);--pale:light-dark(#f1f0ed,#232322);--line:light-dark(#c9c8c4,#4a4a47);--hot:light-dark(#7d2730,#e59aa2);--onhot:light-dark(#fff,#1d0a0c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans KR','Apple SD Gothic Neo',sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
-h1,h2,h3{font-family:Jua,'Noto Sans KR',sans-serif;font-weight:400;line-height:1.15;margin:0}
-h1{font-size:clamp(32px,5vw,46px)}h2{font-size:clamp(28px,3.6vw,36px)}h3{font-size:21px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Gothic A1','Apple SD Gothic Neo',sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3{font-family:'Gothic A1',sans-serif;font-weight:300;letter-spacing:-.02em;line-height:1.15;margin:0}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:clamp(28px,3.6vw,36px)}h3{font-size:21px;font-weight:500}
 p{margin:0}a{color:var(--hot)}canvas{display:block;max-width:100%}
 .band{padding:clamp(28px,4vw,56px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
 .top{background:var(--pink)}.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
 #stage{width:100%;aspect-ratio:1/.86}.stage{position:sticky;top:16px}
-.stage h1+p{margin-top:8px}.dims{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:4px}.dims b{font:400 24px/1.1 Jua,sans-serif;display:block}.dims span{font-size:14px}
-form{background:var(--bg);border-radius:20px;padding:clamp(16px,2.4vw,28px);display:grid;gap:18px}
+.stage h1+p{margin-top:8px}.dims{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:4px}.dims b{font:500 21px/1.3 'Gothic A1',sans-serif;display:block}.dims span{font-size:14px}
+form{background:var(--bg);border-radius:0;padding:clamp(16px,2.4vw,28px);display:grid;gap:18px}
 fieldset{border:0;padding:0;margin:0}legend,.lab{font-weight:700;padding:0;margin-bottom:6px;display:block;font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips label{position:relative;cursor:pointer}.chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
-.chips span{display:flex;align-items:center;min-height:44px;padding:4px 14px;border-radius:22px;background:var(--pale);font-size:15px}
+.chips span{display:flex;align-items:center;min-height:44px;padding:4px 14px;border-radius:0;background:var(--pale);font-size:15px}
 .chips input:checked+span{background:var(--ink);color:var(--bg);font-weight:700}.chips input:focus-visible+span,button:focus-visible,a:focus-visible,summary:focus-visible,.drop:focus-within{outline:3px solid var(--hot);outline-offset:2px}
-input[type=number],select{font:16px 'Noto Sans KR',sans-serif;min-height:44px;width:100%;padding:6px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
-input[type=color]{width:52px;height:44px;padding:3px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+input[type=number],select{font:16px 'Gothic A1',sans-serif;min-height:44px;width:100%;padding:6px 12px;border:1.5px solid var(--line);border-radius:0;background:var(--bg);color:var(--ink)}
+input[type=color]{width:52px;height:44px;padding:3px;border:1.5px solid var(--line);border-radius:0;background:var(--bg)}
 input[type=range]{width:100%;accent-color:var(--hot);min-height:44px;margin:0}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.row label,.cols label{font-size:14px}.cols{display:flex;gap:14px;flex-wrap:wrap}.cols label{display:grid;gap:4px}
-button{font:700 16px 'Noto Sans KR',sans-serif;min-height:44px;padding:8px 18px;border:0;border-radius:22px;background:var(--pale);color:var(--ink);cursor:pointer}
-button.go{background:var(--hot);color:var(--onhot);font:400 22px Jua,sans-serif;min-height:58px;border-radius:29px;width:100%}button:disabled{opacity:.55;cursor:default}
-.drop{position:relative;border:2px dashed var(--line);border-radius:16px;display:flex;gap:14px;align-items:center;padding:12px;min-height:104px}.drop.on{background:var(--pale)}
-.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}.drop img{flex:none;width:84px;height:84px;object-fit:cover;border-radius:10px}.drop b{display:block}.drop small,.hint{font-size:14px;color:var(--soft)}
-#msg:empty,#notes:empty{display:none}#msg{padding:12px 14px;border-radius:12px;background:var(--pale);font-size:15px}
-#notes{margin:0;padding:12px 14px 12px 32px;border-radius:12px;background:var(--pale);font-size:15px}
+button{font:700 16px 'Gothic A1',sans-serif;min-height:44px;padding:8px 18px;border:0;border-radius:0;background:var(--pale);color:var(--ink);cursor:pointer}
+button.go{background:var(--ink);color:var(--bg);font:600 17px 'Gothic A1',sans-serif;min-height:58px;width:100%}button:disabled{opacity:.55;cursor:default}
+.drop{position:relative;border:2px dashed var(--line);border-radius:0;display:flex;gap:14px;align-items:center;padding:12px;min-height:104px}.drop.on{background:var(--pale)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}.drop img{flex:none;width:84px;height:84px;object-fit:cover;border-radius:0}.drop b{display:block}.drop small,.hint{font-size:14px;color:var(--soft)}
+#msg:empty,#notes:empty{display:none}#msg{padding:12px 14px;border-radius:0;background:var(--pale);font-size:15px}
+#notes{margin:0;padding:12px 14px 12px 32px;border-radius:0;background:var(--pale);font-size:15px}
 summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}summary::before{content:'+';width:20px;font-size:20px}details[open]>summary::before{content:'−'}details>div{display:grid;gap:16px;padding-top:6px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);margin-top:20px}
-.big{font:400 clamp(30px,4vw,44px)/1.1 Jua,sans-serif}.stat{display:flex;flex-wrap:wrap;gap:16px 36px}.stat p{font-size:15px}
+.big{font:300 clamp(30px,4vw,44px)/1.2 'Gothic A1',sans-serif}.stat{display:flex;flex-wrap:wrap;gap:16px 36px}.stat p{font-size:15px}
 .yarn{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}.yarn i{width:44px;height:44px;border-radius:50%;flex:none;border:1px solid var(--line)}
-ul.pl{margin:8px 0 0;padding-left:20px}.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.links a{min-height:44px;display:flex;align-items:center;padding:4px 16px;border-radius:22px;background:var(--pale);color:var(--ink);text-decoration:none;font-weight:500}.pink .links a{background:var(--bg)}
+ul.pl{margin:8px 0 0;padding-left:20px}.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.links a{min-height:44px;display:flex;align-items:center;padding:4px 16px;border-radius:0;background:var(--pale);color:var(--ink);text-decoration:none;font-weight:500}.pink .links a{background:var(--bg)}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin:18px 0;padding:4px}.tabs button{flex:none}.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .work{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(18px,2.4vw,36px);align-items:start}
-#scheme{width:100%;height:auto;display:block}#scheme text{font:500 13px 'Noto Sans KR',sans-serif;fill:var(--ink)}
-.chart{overflow:auto;max-height:560px;border:1.5px solid var(--line);border-radius:12px;background:#fff;overscroll-behavior:auto}.chart>div{position:relative;width:max-content;margin:auto}.chart canvas{max-width:none}
+#scheme{width:100%;height:auto;display:block}#scheme text{font:500 13px 'Gothic A1',sans-serif;fill:var(--ink)}
+.chart{overflow:auto;max-height:560px;border:1.5px solid var(--line);border-radius:0;background:#fff;overscroll-behavior:auto}.chart>div{position:relative;width:max-content;margin:auto}.chart canvas{max-width:none}
 #hl{position:absolute;left:0;right:0;background:#ffd40066;outline:2px solid #c8283c;pointer-events:none}
 .tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin-top:10px}.key b{display:inline-grid;place-items:center;width:24px;height:22px;background:#fff;color:#222;border:1px solid var(--line);margin-right:6px;font-weight:700}
-.count{background:var(--pink);border-radius:16px;padding:16px;margin-bottom:16px}.count output{font:400 40px/1 Jua,sans-serif}.count .tool{margin:0 0 8px}.count button{background:var(--bg)}.count button.plus{background:var(--hot);color:var(--onhot);flex:1;min-height:56px;font-size:18px}
+.count{background:var(--pink);border-radius:0;padding:16px;margin-bottom:16px}.count output{font:300 52px/1 'Gothic A1',sans-serif}.count .tool{margin:0 0 8px}.count button{background:var(--bg)}.count button.plus{background:var(--ink);color:var(--bg);flex:1;min-height:56px;font-size:18px}
 ol{margin:0;padding-left:24px}ol li{padding:7px 0}ol.steps li{border-bottom:1px solid var(--line)}ol.steps li.now{font-weight:700}ol.steps b{color:var(--hot)}
-.pink{background:var(--pink)}.film{border-radius:20px;overflow:hidden;background:var(--bg)}@media(min-width:821px){#fg{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}#pattern .tool button:not(.plus),.tabs button[aria-pressed=false]{background:var(--bg)}#film{width:100%;aspect-ratio:16/10}.cap{padding:14px 18px;min-height:104px}.ctl{display:flex;gap:10px;align-items:center;padding:0 18px 14px;flex-wrap:wrap}.ctl input{flex:1 1 160px;width:auto}
+.pink{background:var(--pink)}.film{border-radius:0;overflow:hidden;background:var(--bg)}@media(min-width:821px){#fg{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}#pattern .tool button:not(.plus),.tabs button[aria-pressed=false]{background:var(--bg)}#film{width:100%;aspect-ratio:16/10}.cap{padding:14px 18px;min-height:104px}.ctl{display:flex;gap:10px;align-items:center;padding:0 18px 14px;flex-wrap:wrap}.ctl input{flex:1 1 160px;width:auto}
 .src{font-size:14px;color:var(--soft)}
+.stash{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,104px) 44px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.stash button{padding:0;font-size:22px;font-weight:400;background:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 12px}.cards button{background:none;padding:0;text-align:left;font-weight:400;line-height:1.45}.cards canvas{width:100%;aspect-ratio:1/1;background:var(--pale)}.cards b{display:block;font-size:17px;font-weight:600;margin-top:8px}.cards small{font-size:14px;color:var(--soft)}#near{margin-top:18px}
 @media(max-width:820px){.hero,.two,.work{grid-template-columns:minmax(0,1fr)}.stage{position:static}#stage{max-width:520px;margin:auto}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
@@ -81,6 +83,7 @@ ol{margin:0;padding-left:24px}ol li{padding:7px 0}ol.steps li{border-bottom:1px 
   </div></details>
  </form></div></header>
 <main>
+<section class="band" id="leftover"><div class="in"><h2>남은 실로 뜰 수 있는 것</h2><div class="two"><div><p>자투리 실을 저울에 달아 무게를 적어 주세요. 굵기가 같은 실끼리 섞어서 끝까지 뜰 수 있는 것만 골라요.</p><div id="stash" style="margin-top:12px"></div><div class="tool" style="margin-top:12px"><button type="button" id="addY">실 더하기</button></div><p class="hint" id="sample"></p></div><div><div class="cards" id="cards"></div><p id="near" class="hint"></p></div></div></div></section>
 <section class="band" id="yarn-needles"><div class="in"><h2>실과 바늘</h2><div class="two"><div><div class="stat" id="stat"></div><div id="yarns" style="margin-top:14px"></div></div><div><h3>고를 때 볼 것</h3><ul class="pl" id="tips"></ul><div class="links" id="shop"></div></div></div></div></section>
 <section class="band" id="pattern" style="background:var(--pale)"><div class="in"><h2>도안</h2><div class="tabs" id="tabs"></div>
  <div class="work"><div><svg id="scheme" role="img" aria-label="조각 치수 그림"></svg><p class="hint" id="pnote"></p></div>

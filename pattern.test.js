@@ -36,4 +36,11 @@ for (const yarn of yarns) for (const tex in K.TEX) for (const stripe of [false, 
   for (const [, head] of K.HEADS) check({ ...base, item: 'hat', head, yarn, tex, stripe });
   for (const item in K.FLATS) for (const x of some) check({ ...base, ...x, item, w: K.FLATS[item][0], h: K.FLATS[item][1], yarn, tex, stripe });
 }
+// 자투리 실: 추천한 것은 색마다 가진 양 안에서 끝나야 한다
+for (const yarn of yarns) for (const gs of [[15], [40], [60, 45], [100, 80, 60], [300, 200], [700]]) {
+  const stash = gs.map((g, i) => ({ g, yarn, color: '#' + String(i).repeat(6) })), { ok, near } = K.fromStash(stash);
+  for (const c of ok) for (const q of K.make(c.plan).yarn) assert(q.m <= gs[q.c] * K.YARNS[yarn].m100 / 100, 'stash ' + c.label);
+  for (const c of near) assert(c.lack > 0);
+  if (yarns.length === 1) console.log(yarn, gs.join('+') + 'g:', ok.map(c => `${c.label}(${c.n}색 ${c.need}g)`).join(', ') || '없음', near[0] ? `| ${near[0].label} ${near[0].lack}g 부족` : '');
+}
 console.log(yarns.join(), n, '조합 통과', thrown);

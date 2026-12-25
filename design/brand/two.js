@@ -1,0 +1,10 @@
+const {kit:{logo,IC,PK,P}}=require('./final.js'),{chromium}=require('playwright'),fs=require('fs');
+const font=`@font-face{font-family:P;font-weight:100 900;src:url(data:font/woff2;base64,${fs.readFileSync('/home/user/design4/up/pretendard.woff2').toString('base64')})}`;
+const DK={b:'#1E6B54',h:'#DDEFD8',a:'#FFD97A'},ic=[IC[0][0],IC[2][0]];
+const cols=['#e9e9ec','#dfe3ea','#ece6df','#e4e0ea','#dde6e6','#ebe1e1','#e6e8dc'];
+const ph=j=>`<div class="ph"><div class="g">${[0,1,2,3,4,5,6,7].map(k=>k===5?`<div>${ic[j](P,64)}<s>실은</s></div>`:`<div><i style="background:${cols[k%7]}"></i><s>&nbsp;</s></div>`).join('')}</div></div>`;
+const html=`<style>${font}*{box-sizing:border-box}body{margin:0;width:1200px;height:706px;background:#fff;font-family:P;color:#171717;padding:40px 48px}
+.t{background:${P.b};border-radius:28px;height:230px;display:grid;place-items:center;margin-bottom:34px}.w{display:grid;grid-template-columns:1fr 1fr;gap:48px}.o{display:grid;grid-template-columns:200px 1fr;gap:18px 26px}
+.ph{border-radius:28px;background:#f7f8f7;padding:26px 14px;height:240px}.g{display:grid;grid-template-columns:repeat(4,64px);justify-content:space-between;row-gap:18px}i{display:block;width:64px;height:64px;border-radius:14px}s{display:block;text-decoration:none;text-align:center;font-size:14px;margin-top:6px}b{font-size:34px;display:block;margin-bottom:12px}.d{display:flex;gap:16px;align-items:flex-end;margin-top:18px}</style>
+<div class="t">${logo(PK[0],.46,170,P)}</div><div class="w">${[0,1].map(j=>`<div><b>${'가나'[j]}</b><div class="o" style="grid-template-columns:200px 1fr"><div>${ic[j](P,200)}<div class="d">${ic[j](DK,92)}${ic[j](P,60)}${ic[j](P,32)}</div></div>${ph(j)}</div></div>`).join('')}</div>`;
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1200,height:706},deviceScaleFactor:2});await p.setContent(html);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:'/mnt/project-files/logo/실은 아이콘 두 개.png'});await p.screenshot({path:'/tmp/f/sh/two.png'});await b.close()})();

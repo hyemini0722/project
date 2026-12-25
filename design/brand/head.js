@@ -13,7 +13,7 @@ let i=0;return h.replace(/<span style="width:52px;height:52px;border-radius:18px
 const U=JSON.parse(fs.readFileSync('./brand-urls.json'));
 const data=x=>x.replace(/\/_blob\/[0-9a-f]+/g,u=>{const n=Object.keys(U).find(k=>U[k]===u);return n==='pretendard'?'data:font/woff2;base64,'+fs.readFileSync('/home/user/design4/up/pretendard.woff2').toString('base64'):'data:image/webp;base64,'+fs.readFileSync('/home/user/design3/up/'+n+'.webp').toString('base64')});
 const css=fs.readFileSync('/home/user/design4/project/f1-home.dc.html','utf8').match(/<helmet>([\s\S]*?)<\/helmet>/)[1];
-module.exports={make};
-(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1330,height:1516},deviceScaleFactor:1.8});const T=S.filter(s=>'가다차'.includes(s[0]));
+module.exports={make,data,css};
+if(require.main===module)(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1330,height:1516},deviceScaleFactor:1.8});const T=S.filter(s=>'가다차'.includes(s[0]));
 await p.setContent(data(`${css}<style>input::placeholder{color:#707070;opacity:1}.pg{padding:40px;display:grid;grid-template-columns:repeat(3,390px);gap:40px;font-family:Pret}.ph{border-radius:36px;overflow:hidden;height:648px;box-shadow:0 0 0 1px #dedede}.pg b{display:block;font-size:24px;font-weight:600;margin-bottom:12px;letter-spacing:-.03em}</style><div class="pg">${[0,1].map(j=>T.map(s=>`<div><b>${s[0]}${j+1}. ${C[s[1]].k}</b><div class="ph">${make(s,j)}</div></div>`).join('')).join('')}</div>`));
 await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(400);await p.screenshot({path:'/tmp/f/sh/head.png'});await b.close()})();

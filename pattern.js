@@ -40,7 +40,7 @@
   // 고무단이 딱 떨어지는 코수로 맞춤
   function fit(n, tex) {
     if (tex === 'rib1' || tex === 'moss') return 2 * Math.round((n - 1) / 2) + 1;
-    return 4 * Math.round((n - 2) / 4) + 2;
+    return 2 * Math.round(n / 2);
   }
   // n번을 pairs개의 두 단 묶음에 고르게 나눔. 반환: 간격(단) 목록
   function spread(n, pairs) {
@@ -161,7 +161,7 @@
       const len = b.len + { crop: -10, regular: 0, long: 12 }[o.length] * k + (o.addLen || 0);
       const vest = o.item === 'vest', card = o.item === 'cardigan';
       const armD = b.depth + (vest ? 3 : { slim: 2.5, regular: 4, loose: 6 }[o.fit]) * k;
-      let B = fit(S(W0), ribT); while (cmS(B) * 2 < o.chest + 2) B += ribT === 'rib1' ? 2 : 4;
+      let B = fit(S(W0), ribT); while (cmS(B) * 2 < o.chest + 2) B += 2;
       const rib = R(kid ? 4 : 5), T = R(len), armR = R(armD);
       // 목둘레 코수는 몸판과 홀짝을 맞춰 양 어깨가 같아지게 한다
       let neck = Math.round(S(b.cross * (kid ? 0.55 : 0.47))); if (mod(neck, 2) !== mod(B, 2)) neck++;
@@ -282,7 +282,7 @@
         const cuff = R(o.sleeve === 'short' ? 2.5 : kid ? 4 : 5), sT = Math.max(R(sl), cuff + 6);
         const top = 2 * Math.round(S(cmR(armR)));
         let c = o.sleeve === 'long' ? b.arm * 0.6 + 5 * k : o.sleeve === 'three' ? b.arm + 3 * k : cmS(top) * 0.88;
-        let C = fit(S(c), ribT); while (C > top) C -= ribT === 'rib1' ? 2 : 4;
+        let C = fit(S(c), ribT); while (C > top) C -= 2;
         const pairs = (sT - cuff) / 2 - 1; let n = Math.min(Math.round((top - C) / 2), pairs);
         const p = new Piece('sleeve', '소매', C, sT, { ribRows: cuff, ribTex: ribT, tex, copies: 2 });
         const g = spread(n, pairs); let r = cuff - 1; for (const q of g) { r += q; p.inc(r); }

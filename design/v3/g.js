@@ -1,5 +1,5 @@
 const L=require('./lib.js'),{fs,U,out,T,S,LN,I,B,order,row,sb,img,cov,a,ia,t,add,tabs,chart,sweater,schem}=L;
-const X=[0,470,940,1410],Yy=[0,1210,2420,3630];
+const X=[0,470,940,1410],Yy=[0,1650,3120,4600];
 const MJ="const M={'44':['92.7','58','69.2',10,102],'55':['94.5','58','69.6',10,104],'66':['98.2','58','70.5',10,108],'77':['101.8','58.7','71.5',11,112],'88':['103.6','58.7','71.9',11,114]};";
 const sizeJs=(on,off)=>`${MJ}const s=this.state.s,o=M[s];return{s:s,chest:o[0],len:o[1],arm:o[2],balls:o[3],cast:o[4],wid:(o[0]/2).toFixed(1),rows:s==='77'||s==='88'?176:174,ne:s==='77'||s==='88'?154:152,ns:s==='77'||s==='88'?155:153,sizes:Object.keys(M).map(k=>({k:k,pick:()=>this.setState({s:k}),st:k===s?'${on}':'${off}'}))}`;
 const sizeRow=(gap=8)=>`<div style="display:flex;gap:${gap}px"><sc-for list="{{ sizes }}" as="z" hint-placeholder-count="5"><button type="button" onClick="{{ z.pick }}" style="{{ z.st }}">{{ z.k }}</button></sc-for></div>`;

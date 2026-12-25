@@ -62,4 +62,4 @@ const icon=(o,p,size)=>{const big=o.gap||o.top?1:0,t=o.top||0,b=o.bot||100,H=b-t
 const at=(i,k)=>D[i].g[k];
 const E=[{n:'떠봄',b:[-17,-76,226,226],p:[[at(0,0),-2,0],[at(0,1),98,0]]},{n:'실컷',b:[-72,-23,260,260],p:[[at(3,0),8,0],[at(3,1),8,112]]},{n:'푸르시오',b:[-28,-25,260,260],p:[[at(6,0),0,0],[at(6,1),106,0],[at(7,2),0,112],[at(6,3).slice(0,-1),106,112]]},{n:'실은',b:[-72,-23,260,260],p:[[at(9,0),8,0],[at(9,1),8,112]]}];
 const emblem=(o,p,size)=>`<svg role="img" aria-label="${o.n}" viewBox="${o.b.join(' ')}" width="${size}" height="${size}" style="display:block;flex:none;border-radius:${Math.round(size*.225)}px;background:${p.b}">${o.p.map(([l,x,y])=>`<g transform="translate(${x} ${y})">${lay(l,p)}</g>`).join('')}</svg>`;
-module.exports={D,E,emblem,word,icon};
+module.exports={S,A,J,G,ball,needle,circ,v,wave,lay,D,E,emblem,word,icon};

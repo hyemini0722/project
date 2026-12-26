@@ -1,6 +1,7 @@
 // 도안 계산 엔진. 화면과 분리되어 있어서 브라우저와 node 양쪽에서 쓸 수 있다.
 // 좌표: x는 겉면에서 본 왼쪽→오른쪽, 단은 1부터. 홀수 단이 겉면 단, 코잡기는 단수에 넣지 않는다.
 (function (root) {
+  const DOLL = typeof module !== 'undefined' ? require('./doll.js') : root.KnitDoll; // 코바늘 인형
   // 게이지 범위와 바늘 굵기는 Craft Yarn Council 표준 안의 값. m100은 100g당 실 길이(대표값).
   const YARNS = {
     fingering: { name: '가는 실 (핑거링)', st: 28, row: 38, needle: 3, rib: 2.5, m100: 400, tip: '섬세하고 가볍지만 오래 걸려요.' },
@@ -22,8 +23,12 @@
     kids: [[53, 45.5, 32.5, 23.5, 17.5, 10.5], [58.5, 49.5, 36, 25, 19, 12], [63.5, 52, 39, 26, 20.5, 12.5], [67, 56, 43, 27, 21.5, 14], [71, 61, 47, 28.5, 22, 15.5], [76, 66, 50, 30.5, 23, 16.5]],
   };
   const HEADS = [['아기', 45], ['유아', 49], ['어린이', 52], ['성인 여성', 55], ['성인 남성', 58]];
-  const FLATS = { coaster: [11, 11], headband: [9, 46], scarf: [20, 170], blanket: [90, 110], cushion: [45, 45], bag: [32, 34] };
-  const ITEMS = { sweater: '스웨터', cardigan: '카디건', vest: '조끼', hat: '비니', scarf: '목도리', bag: '가방', cushion: '쿠션 커버', blanket: '담요', headband: '헤어밴드', coaster: '컵받침' };
+  const FLATS = { coaster: [11, 11], headband: [9, 46], scarf: [20, 170], blanket: [90, 110], cushion: [45, 45], bag: [32, 34], neck: [24, 58], shawl: [50, 180], legs: [30, 36], wrist: [18, 18], cup: [22, 9], cloth: [24, 24], pouch: [20, 28] };
+  // 두 끝을 꿰매 통으로 만드는 소품은 늘어나는 무늬가 어울린다
+  const TEXOF = { neck: 'rib2', legs: 'rib2', wrist: 'rib1', cup: 'rib2', cloth: 'garter', shawl: 'garter' };
+  const KINDS = [['인형', ['bear', 'bunny', 'cat']], ['옷', ['sweater', 'cardigan', 'vest']], ['두르고 쓰는 것', ['hat', 'scarf', 'shawl', 'neck', 'headband', 'wrist', 'legs']], ['소품과 집', ['bag', 'pouch', 'cup', 'coaster', 'cloth', 'cushion', 'blanket']]];
+  const NAMES = { ...DOLL.DOLLS, sweater: '스웨터', cardigan: '카디건', vest: '조끼', hat: '비니', scarf: '목도리', shawl: '큰 숄', neck: '넥워머', headband: '헤어밴드', wrist: '손목 토시', legs: '발토시', bag: '가방', pouch: '파우치', cup: '컵 옷', coaster: '컵받침', cloth: '행주', cushion: '쿠션 커버', blanket: '담요' };
+  const ITEMS = Object.fromEntries(KINDS.flatMap(([, l]) => l.map(k => [k, NAMES[k]])));
   const TEX = { stock: '메리야스뜨기', garter: '가터뜨기', rib1: '1×1 고무뜨기', rib2: '2×2 고무뜨기', moss: '멍석뜨기' };
   const GARMENT = { sweater: 1, cardigan: 1, vest: 1 };
 
@@ -134,6 +139,7 @@
   }
 
   function make(o) {
+    if (DOLL.DOLLS[o.item]) return DOLL.make(o, YARNS);
     const y = YARNS[o.yarn], gs = o.gSt || y.st, gr = o.gRow || y.row;
     const S = cm => cm * gs / 10, R = cm => even(cm * gr / 10);
     const cmS = n => n * 10 / gs, cmR = n => n * 10 / gr;
@@ -333,14 +339,14 @@
     } else {
       let [w, h] = [o.w, o.h]; const it = o.item;
       if (it === 'cushion') { w -= 2; h -= 2; }
-      const border = tex === 'stock' && (it === 'scarf' || it === 'blanket' || it === 'coaster') ? Math.max(3, Math.round(S(2))) : 0;
+      const border = tex === 'stock' && (it === 'scarf' || it === 'blanket' || it === 'coaster' || it === 'shawl' || it === 'cloth') ? Math.max(3, Math.round(S(2))) : 0;
       let n = fit(S(w), tex === 'stock' ? 'rib2' : tex); const T = R(h);
       if (n < 6) throw new Error('폭이 너무 좁아요.');
       if (o.cables) { cab = Math.max(0, Math.min(o.cables, Math.floor((n - 2 * border + 2) / 12))); if (cab < o.cables) notes.push(cab ? `이 폭에서는 꽈배기가 ${cab}줄까지 들어가요.` : '이 폭에는 꽈배기를 넣을 자리가 없어서 뺐어요.'); n += 2 * cab; }
       const top = it === 'bag' ? R(3) : 0;
-      const p = new Piece('panel', { scarf: '목도리', blanket: '담요', cushion: '앞면과 뒷면', bag: '가방 몸판', headband: '헤어밴드', coaster: '컵받침' }[it], n, T, { tex, border, topRib: top, ribTex: ribT, copies: it === 'cushion' || it === 'bag' ? 2 : 1 });
+      const p = new Piece('panel', { cushion: '앞면과 뒷면', bag: '가방 몸판', legs: '발토시', wrist: '손목 토시' }[it] || ITEMS[it], n, T, { tex, border, topRib: top, ribTex: ribT, copies: /^(cushion|bag|legs|wrist)$/.test(it) ? 2 : 1 });
       if (cab) { const st = Math.round((n - (cab * 10 + (cab - 1) * 2)) / 2); for (let i = 0; i < cab; i++) p.cables.push(st + i * 12); }
-      if (o.motif && !cab) { const mh = o.motif.length, long = it === 'scarf', bottom = long ? R(6) + 1 : Math.max(3, Math.round((T - top - mh) / 2)); motifOn(p, bottom, n / 2, T - top - bottom); }
+      if (o.motif && !cab) { const mh = o.motif.length, long = it === 'scarf' || it === 'shawl', bottom = long ? R(6) + 1 : Math.max(3, Math.round((T - top - mh) / 2)); motifOn(p, bottom, n / 2, T - top - bottom); }
       castStep(p, y.needle);
       const bt = border ? ` 처음과 마지막 ${Math.floor(border * 1.5)}단, 양 끝 ${border}코는 말리지 않게 늘 겉뜨기(가터뜨기)로 떠요.` : '';
       p.steps.push({ from: 1, to: T - top, t: `${T - top}단까지 곧게 떠요. ${texText(tex)}.${bt}${cab ? ` 꽈배기 ${cab}줄은 도안 그림의 자리대로 8단마다 한 번 꼬아요.` : ''}` });
@@ -352,6 +358,11 @@
         castStep(s, y.rib); s.steps.push({ from: 1, to: sT, t: `모든 단을 겉뜨기로 ${sT}단 떠요.` }); stepsEnd(s, ''); s.note = '같은 것을 2장 떠요.'; s.dim = { w: cmS(c), h: cmR(sT), rib: 0 }; pieces.push(s);
         finish.push('몸판 2장을 겉면끼리 맞대고 옆선과 바닥을 꿰맨 뒤 뒤집어요.', '손잡이 끝을 입구 안쪽에 3cm쯤 겹쳐 단단히 꿰매요.', '늘어나지 않게 안감 천을 덧대면 오래 써요.');
       } else if (it === 'cushion') finish.push('2장을 겉면끼리 맞대고 세 변을 꿰매 뒤집어요.', '솜을 넣고 남은 한 변을 꿰매거나 지퍼를 달아요.');
+      else if (it === 'neck') finish.push('짧은 두 변을 맞대고 꿰매 고리로 만들어요.', '실 끝을 안쪽으로 숨겨요. 이음선은 목 뒤로 가게 둘러요.');
+      else if (it === 'legs') finish.push('길이대로 반 접어 옆선을 꿰매 통으로 만들어요.', '같은 방법으로 하나 더 만들어요. 실 끝은 안쪽으로 숨겨요.');
+      else if (it === 'wrist') { const a = Math.round(h * 0.5), b = Math.min(5, Math.round(h * 0.25)); finish.push(`길이대로 반 접어요. 손목 쪽에서 ${a}cm를 꿰매고, 엄지가 나올 자리 ${b}cm를 비운 뒤 나머지를 꿰매요.`, '반대쪽 손도 같은 방법으로 만들어요. 실 끝은 안쪽으로 숨겨요.'); }
+      else if (it === 'cup') finish.push('컵에 둘러 살짝 당겨지는지 보고, 짧은 두 변을 꿰매 고리로 만들어요.', '실 끝을 안쪽으로 숨겨요. 손잡이가 있는 컵이면 손잡이 자리를 남기고 위아래만 꿰매요.');
+      else if (it === 'pouch') finish.push('겉면이 안으로 가게 길이를 반 접어 양 옆선을 꿰매고 뒤집어요.', '입구에 지퍼를 달거나 단추와 고리를 달아요.', '작은 물건을 넣을 거면 안감 천을 덧대요.');
       else if (it === 'headband') finish.push('짧은 두 변을 맞대고 꿰매 고리로 만들어요.', '실 끝을 안쪽으로 숨겨요.');
       else finish.push('실 끝을 안쪽으로 숨겨요.', '물에 적셔 치수대로 펴서 말려요(블로킹).');
       dims.push(['폭', r1(p.dim.w)], ['길이', r1(p.dim.h)]);
@@ -385,6 +396,17 @@
       { item: 'scarf', w: 20, tex: 'garter', label: '목도리', hs: [180, 160, 140, 120, 100] },
       { item: 'hat', head: 55, tex: 'stock', label: '성인 비니' },
       { item: 'hat', head: 49, tex: 'stock', label: '유아 비니' },
+      { item: 'shawl', w: 50, h: 180, tex: 'garter', label: '큰 숄' },
+      { item: 'bear', tall: 26, label: '곰 인형 26cm' },
+      { item: 'bunny', tall: 18, label: '토끼 인형 18cm' },
+      { item: 'bear', tall: 18, label: '곰 인형 18cm' },
+      { item: 'cat', tall: 18, label: '고양이 인형 18cm' },
+      { item: 'bear', tall: 12, label: '곰 인형 12cm' },
+      { item: 'legs', w: 30, h: 36, tex: 'rib2', label: '발토시' },
+      { item: 'neck', w: 24, h: 58, tex: 'rib2', label: '넥워머' },
+      { item: 'wrist', w: 18, h: 18, tex: 'rib1', label: '손목 토시' },
+      { item: 'cloth', w: 24, h: 24, tex: 'garter', label: '행주' },
+      { item: 'cup', w: 22, h: 9, tex: 'rib2', label: '컵 옷' },
       { item: 'headband', w: 9, h: 46, tex: 'rib1', label: '헤어밴드' },
       { item: 'coaster', w: 11, h: 11, tex: 'garter', label: '컵받침' },
     ];
@@ -407,6 +429,6 @@
     ok.sort((a, b) => b.need - a.need); near.sort((a, b) => a.lack - b.lack);
     return { ok, near };
   }
-  const api = { fromStash, YARNS, SIZES, BODY, HEADS, FLATS, ITEMS, TEX, GARMENT, make, spread, body };
+  const api = { fromStash, KINDS, TEXOF, DOLLS: DOLL.DOLLS, TALL: DOLL.TALL, YARNS, SIZES, BODY, HEADS, FLATS, ITEMS, TEX, GARMENT, make, spread, body };
   if (typeof module !== 'undefined') module.exports = api; else root.Knit = api;
 })(this);

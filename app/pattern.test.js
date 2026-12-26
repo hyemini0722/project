@@ -36,6 +36,18 @@ for (const yarn of yarns) for (const tex in K.TEX) for (const stripe of [false, 
   for (const [, head] of K.HEADS) check({ ...base, item: 'hat', head, yarn, tex, stripe });
   for (const item in K.FLATS) for (const x of some) check({ ...base, ...x, item, w: K.FLATS[item][0], h: K.FLATS[item][1], yarn, tex, stripe });
 }
+// 인형: 코수가 한 단에 6코씩만 바뀌고, 글 도안이 모든 단을 빠짐없이 설명하는지
+for (const item in K.DOLLS) for (const [tall] of K.TALL) for (const yarn of yarns) {
+  let r; try { r = K.make({ ...base, item, tall, yarn }); } catch (e) { const k = `${item} ${tall} ${yarn}: ${e.message}`; thrown[k] = 1; continue; }
+  n++;
+  for (const p of r.pieces) {
+    p.counts.forEach((c, i) => { assert(c >= 6 && c % 6 === 0); if (i) assert(Math.abs(c - p.counts[i - 1]) <= 6); });
+    let at = 0; for (const s of p.steps.filter(s => s.one)) { assert.equal(s.from, at + 1); at = s.to; const m = s.t.match(/(\d+)코예요/); if (m) assert.equal(+m[1], p.counts[s.to - 1]); } assert.equal(at, p.total);
+    for (const s of p.steps) assert(!/NaN|undefined|null/.test(s.t), s.t);
+  }
+  assert(r.yarn.every(q => q.g > 0));
+  if (yarns.length === 1) console.log(item, tall, yarn, r.yarn.map(q => q.g + 'g').join('+'), r.pieces.map(p => `${p.name} ${p.x1}코 ${p.total}단`).join(', '));
+}
 // 자투리 실: 추천한 것은 색마다 가진 양 안에서 끝나야 한다
 for (const yarn of yarns) for (const gs of [[15], [40], [60, 45], [100, 80, 60], [300, 200], [700]]) {
   const stash = gs.map((g, i) => ({ g, yarn, color: '#' + String(i).repeat(6) })), { ok, near } = K.fromStash(stash);

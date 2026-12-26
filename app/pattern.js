@@ -72,7 +72,21 @@
       moss: '겉뜨기 1, 안뜨기 1을 매 단 엇갈리게 떠요',
     }[t];
   }
+  // 옷과 비니의 끝단. ribT는 끝단에 쓰는 뜨개 모양이고, 접는 단과 말리는 단은 그만큼 더 길게 뜬다.
+  const HEMS = { rib2: '겉 2, 안 2', rib1: '겉 1, 안 1', garter: '겉뜨기만', rev: '안뜨기가 보이게', moss: '엇갈린 겉안', roll: '그대로 말리게', fold: '접어서 꿰매기' };
+  const hemOf = o => { const h = HEMS[o.hem] ? o.hem : o.tex === 'rib1' || o.tex === 'moss' ? 'rib1' : 'rib2'; return o.item === 'hat' && h === 'rib2' ? 'rib1' : h; };
+  function hemText(h, y, n, rows, ring) {
+    const at = `${h === 'roll' ? y.needle : y.rib}mm 바늘로 `;
+    if (h === 'rib1' || h === 'rib2') return ring ? `1×1 고무뜨기를 ${rows}단 떠요. 원통뜨기라 늘 겉면만 보고 떠요.` : `${at}고무단을 ${rows}단 떠요. ${ribText(n, h)}, 뒷면은 보이는 대로 떠요.`;
+    if (h === 'garter') return `${at}${rows}단 떠요. ${ring ? '홀수 단은 겉뜨기, 짝수 단은 안뜨기예요' : '앞뒤 모두 겉뜨기만 해요'}.`;
+    if (h === 'rev') return `${at}${rows}단 떠요. ${ring ? '매 단 안뜨기만 해요' : '홀수 단은 안뜨기, 짝수 단은 겉뜨기예요'}.`;
+    if (h === 'moss') return `${at}${rows}단 떠요. 겉뜨기 1, 안뜨기 1을 매 단 엇갈리게 떠요.`;
+    const st = ring ? '겉뜨기만' : '메리야스뜨기를';
+    if (h === 'roll') return `${at}${st} ${rows}단 떠요. 저절로 말리는 부분이라 말리는 만큼 더 길게 잡았어요.`;
+    return `${at}${st} ${rows - 2}단 떠요. 안으로 접힐 부분이에요. ${rows - 1}단은 겉면에서 모두 안뜨기해 접히는 줄을 만들고, ${rows}단은 모두 ${ring ? '겉뜨기' : '안뜨기'}해요.`;
+  }
   function texAt(t, x, row) {
+    if (t === 'rev') return 'p';
     if (t === 'garter') return row % 2 ? 'k' : 'p';
     if (t === 'rib1') return mod(x, 2) ? 'p' : 'k';
     if (t === 'rib2') return mod(x, 4) < 2 ? 'k' : 'p';
@@ -121,7 +135,7 @@
     }
     isRib(r) { return r <= this.ribRows || r > this.total - this.topRib; }
     stitch(x, r) {
-      if (this.isRib(r)) return texAt(this.ribTex, x, r);
+      if (this.isRib(r)) return this.ribTex === 'fold' ? (r === this.ribRows - 1 ? 'p' : 'k') : texAt(this.ribTex, x, r);
       if (this.border && (r <= this.border * 1.5 || r > this.total - this.border * 1.5 || x < this.border || x >= this.cast - this.border)) return texAt('garter', x, r);
       for (const c of this.cables) if (x >= c && x < c + 10) {
         const i = x - c; if (i < 2 || i > 7) return 'p';
@@ -147,7 +161,9 @@
     const ctx = { stripe: o.stripe ? R(o.stripeCm || 3) : 0, nColors: Math.max(1, o.colors.length), nStripe: Math.max(2, Math.min(o.stripeN || 2, o.colors.length)) };
     if (ctx.stripe && ctx.nColors < 2) ctx.stripe = 0;
     let tex = o.tex, cab = 0, extraSts = 0;
-    const ribT = tex === 'rib1' || tex === 'moss' ? 'rib1' : 'rib2';
+    const hem = garment || o.item === 'hat' ? hemOf(o) : '', ribT = garment ? (hem === 'rib1' || hem === 'moss' ? 'rib1' : 'rib2') : tex === 'rib1' || tex === 'moss' ? 'rib1' : 'rib2';
+    const hemRows = n => ({ garter: R(3), moss: R(3), rev: R(2), roll: R(3), fold: Math.max(6, R(3)) }[hem] || n), hemEx = hem === 'roll' ? R(2) : hem === 'fold' ? hemRows() - 2 : 0;
+    const onto = hem === 'roll' ? '이어서 ' : `${y.needle}mm 바늘로 바꿔 `, neckRib = hem === 'rib1' ? '1×1' : '2×2', foldTxt = w => `${w}의 안뜨기 줄을 따라 안쪽으로 접고, 코의 뒤쪽 실만 떠서 느슨하게 꿰매요.`;
     const r1 = v => Math.round(v * 10) / 10;
 
     if (o.motif) { const m = o.motif, h = Math.max(1, Math.round(m.length * gr / gs)); o = { ...o, motif: Array.from({ length: h }, (_, i) => m[Math.min(m.length - 1, Math.floor((i + 0.5) * m.length / h))]) }; }
@@ -168,7 +184,7 @@
       const vest = o.item === 'vest', card = o.item === 'cardigan';
       const armD = b.depth + (vest ? 3 : { slim: 2.5, regular: 4, loose: 6 }[o.fit]) * k;
       let B = fit(S(W0), ribT); while (cmS(B) * 2 < o.chest + 2) B += 2;
-      const rib = R(kid ? 4 : 5), T = R(len), armR = R(armD);
+      const rib = hemRows(R(kid ? 4 : 5)), T = R(len) + hemEx, armR = R(armD);
       // 목둘레 코수는 몸판과 홀짝을 맞춰 양 어깨가 같아지게 한다
       let neck = Math.round(S(b.cross * (kid ? 0.55 : 0.47))); if (mod(neck, 2) !== mod(B, 2)) neck++;
       const armStart = T - armR + 1;
@@ -191,8 +207,8 @@
       else if (o.cables) notes.push('꽈배기는 지금은 라운드넥 스웨터와 조끼, 네모난 소품에만 넣을 수 있어서 뺐어요.');
 
       const bodyText = (p, upTo) => {
-        p.steps.push({ from: 1, to: rib, t: `${y.rib}mm 바늘로 고무단을 ${rib}단 떠요. ${ribText(p.cast, ribT)}, 뒷면은 보이는 대로 떠요.` });
-        p.steps.push({ from: rib + 1, to: upTo, t: `${y.needle}mm 바늘로 바꿔 ${upTo}단까지 곧게 떠요. ${texText(tex)}.${p.ex || ''}` });
+        p.steps.push({ from: 1, to: rib, t: hemText(hem, y, p.cast, rib) });
+        p.steps.push({ from: rib + 1, to: upTo, t: `${onto}${upTo}단까지 곧게 떠요. ${texText(tex)}.${p.ex || ''}` });
       };
       const armText = p => {
         if (vest) {
@@ -210,7 +226,7 @@
       const shapeTxt = q => [q.two && `2코씩 ${q.two}번 덮어씌우고`, q.one && `1코씩 ${q.one}번 줄여요`].filter(Boolean).join(', ').replace(/덮어씌우고$/, '덮어씌워요');
 
       const mkBody = (id, name, front) => {
-        const p = new Piece(id, name, B, T, { ribRows: rib, ribTex: ribT, tex });
+        const p = new Piece(id, name, B, T, { ribRows: rib, ribTex: hem, hemEx, tex });
         const v = front && o.neck === 'v';
         let d = R(front ? (v ? (kid ? 13 : 18) : (kid ? 5.5 : 7.5)) : 2);
         if (!front) d = Math.max(4, d);
@@ -239,7 +255,7 @@
           for (let i = 0; i < q.one; i++) { r += 2; p.dec(r, 0, 'R').dec(r, 1, 'L'); }
           shape = `가운데 ${neck + add - 2 * q.side}코를 덮어씌우고 양쪽으로 나눠요. 목 쪽에서 두 단마다 ${shapeTxt(q)}.`;
         }
-        castStep(p, y.rib);
+        castStep(p, hem === 'roll' ? y.needle : y.rib);
         const until = vest ? Math.min(armStart, n0) - 1 : n0 - 1, both = vest && n0 < armStart + ahRows;
         bodyText(p, until);
         if (!vest && armStart <= until) p.steps[p.steps.length - 1].t += ` ${armStart}단 양 끝에 실로 표시해 두면 나중에 소매 달 자리가 돼요.`;
@@ -249,7 +265,7 @@
         if (both) p.steps.sort((a, b) => a.from - b.from);
         stepsEnd(p, `양 어깨 ${shoulder}코씩, `);
         p.n0 = n0; p.neckD = d; p.arm = armStart;
-        p.dim = { w: cmS(B), h: cmR(T), rib: cmR(rib), neck: cmS(neck), nd: cmR(d), arm: cmR(armR), sh: cmS(shoulder) };
+        p.dim = { w: cmS(B), h: cmR(T - hemEx), rib: cmR(rib - hemEx), neck: cmS(neck), nd: cmR(d), arm: cmR(armR), sh: cmS(shoulder) };
         return p;
       };
       const back = mkBody('back', '뒤판', false); back.cables = [];
@@ -265,7 +281,7 @@
         let d = R(v ? (kid ? 13 : 18) : (kid ? 5.5 : 7.5)); if (v) d = Math.max(d, 2 * fn + 2);
         const n0 = T - d + 1;
         const mk = (id, name, edge) => { // edge: 여밈이 있는 쪽
-          const p = new Piece(id, name, F, T, { ribRows: rib, ribTex: ribT, tex, half: edge });
+          const p = new Piece(id, name, F, T, { ribRows: rib, ribTex: hem, hemEx, tex, half: edge });
           let txt;
           if (v) { const g = spread(fn, d / 2 - 1); let r = n0; for (const q of g) { r += q; p.dec(r, 0, edge); } txt = `여밈 쪽에서 1코씩 ${gaps(g)} 줄여요.`; }
           else {
@@ -273,69 +289,72 @@
             let r = n0; for (let i = 0; i < q.two; i++) { r += 2; p.bo(r + off, 0, edge, 2); } for (let i = 0; i < q.one; i++) { r += 2; p.dec(r, 0, edge); }
             txt = `여밈 쪽 단이 시작될 때 ${fn - q.side}코를 덮어씌워요(${n0 + off}단). 이어서 두 단마다 ${shapeTxt(q)}.`;
           }
-          castStep(p, y.rib); bodyText(p, n0 - 1);
+          castStep(p, hem === 'roll' ? y.needle : y.rib); bodyText(p, n0 - 1);
           p.steps[p.steps.length - 1].t += ` ${armStart}단에서 옆선 쪽 끝에 실로 표시해 두세요(소매 달 자리).`;
           p.steps.push({ from: n0, to: T, t: '목둘레. ' + txt }); stepsEnd(p, `어깨 ${shoulder}코, `);
-          p.n0 = n0; p.dim = { w: cmS(F), h: cmR(T), rib: cmR(rib), nd: cmR(d), arm: cmR(armR), sh: cmS(shoulder) };
+          p.n0 = n0; p.dim = { w: cmS(F), h: cmR(T - hemEx), rib: cmR(rib - hemEx), nd: cmR(d), arm: cmR(armR), sh: cmS(shoulder) };
           return p;
         };
         // 겉면에서 볼 때 여밈이 오른쪽이면 입었을 때 오른쪽 앞판
         pieces.push(back, mk('fr', '오른쪽 앞판', 'R'), mk('fl', '왼쪽 앞판', 'L'));
-        bandN = fit((v ? n0 : n0 - 1) * 0.75, 'rib2'); front = pieces[1];
+        bandN = fit(((v ? n0 : n0 - 1) - hemEx) * 0.75, 'rib2'); front = pieces[1];
       }
       if (!vest) {
         const full = Math.max(8, b.wrist - W0 / 2 + (o.addSleeve || 0)), sl = full * { long: 1, three: 0.68, short: 0.32 }[o.sleeve];
-        const cuff = R(o.sleeve === 'short' ? 2.5 : kid ? 4 : 5), sT = Math.max(R(sl), cuff + 6);
+        const cuff = hemRows(R(o.sleeve === 'short' ? 2.5 : kid ? 4 : 5)), sT = Math.max(R(sl) + hemEx, cuff + 6);
         const top = 2 * Math.round(S(cmR(armR)));
         let c = o.sleeve === 'long' ? b.arm * 0.6 + 5 * k : o.sleeve === 'three' ? b.arm + 3 * k : cmS(top) * 0.88;
         let C = fit(S(c), ribT); while (C > top) C -= 2;
         const pairs = (sT - cuff) / 2 - 1; let n = Math.min(Math.round((top - C) / 2), pairs);
-        const p = new Piece('sleeve', '소매', C, sT, { ribRows: cuff, ribTex: ribT, tex, copies: 2 });
+        const p = new Piece('sleeve', '소매', C, sT, { ribRows: cuff, ribTex: hem, hemEx, tex, copies: 2 });
         const g = spread(n, pairs); let r = cuff - 1; for (const q of g) { r += q; p.inc(r); }
         const firstInc = cuff - 1 + (g[0] || 0);
-        castStep(p, y.rib);
-        p.steps.push({ from: 1, to: cuff, t: `${y.rib}mm 바늘로 고무단을 ${cuff}단 떠요. ${ribText(C, ribT)}, 뒷면은 보이는 대로 떠요.` });
-        p.steps.push({ from: cuff + 1, to: sT, t: `${y.needle}mm 바늘로 바꿔 떠요. ${texText(tex)}. ` + (n ? `${firstInc}단에서 첫 코늘림을 하고, 양 끝에서 1코씩 모두 ${n}번 늘려요. 간격은 ${gaps(g)}, 늘린 뒤에는 ${C + 2 * n}코예요.` : '늘림 없이 곧게 떠요.') });
+        castStep(p, hem === 'roll' ? y.needle : y.rib);
+        p.steps.push({ from: 1, to: cuff, t: hemText(hem, y, C, cuff) });
+        p.steps.push({ from: cuff + 1, to: sT, t: `${hem === 'roll' ? '이어서' : `${y.needle}mm 바늘로 바꿔`} 떠요. ${texText(tex)}. ` + (n ? `${firstInc}단에서 첫 코늘림을 하고, 양 끝에서 1코씩 모두 ${n}번 늘려요. 간격은 ${gaps(g)}, 늘린 뒤에는 ${C + 2 * n}코예요.` : '늘림 없이 곧게 떠요.') });
         stepsEnd(p, '느슨하게 '); p.note = '같은 것을 2장 떠요.';
-        p.dim = { w: cmS(C + 2 * n), h: cmR(sT), rib: cmR(cuff), cuff: cmS(C) };
+        p.dim = { w: cmS(C + 2 * n), h: cmR(sT - hemEx), rib: cmR(cuff - hemEx), cuff: cmS(C) };
         pieces.push(p);
       }
       const nd = front.n0 ? T - front.n0 + 1 : 0;
       const neckN = 4 * Math.round((neck + nd * 0.75 * 2 + (card ? 0 : o.neck === 'v' ? 0 : neck * 0.3)) / 4) + (card ? 2 : 0);
       finish.push('모든 조각을 치수에 맞춰 핀으로 고정하고 물을 뿌리거나 스팀을 쐬어 말려요(블로킹).');
       finish.push('앞판과 뒤판의 어깨를 겉면끼리 맞대고 꿰매요.');
+      if (hem === 'fold' && card) finish.push(foldTxt('밑단') + ' 앞단은 접은 두 겹에서 함께 주워요.');
       if (card && o.neck === 'v') {
         const total = 2 * bandN + even(neck);
-        finish.push(`${y.rib}mm 줄바늘로 오른쪽 앞단, 뒷목, 왼쪽 앞단을 따라 약 ${4 * Math.round(total / 4) + 2}코를 이어 줍고 2×2 고무뜨기를 ${R(3)}단 떠서 마무리해요. 폭 가운데 단에서 한쪽에 단춧구멍 5개를 고르게 내요.`);
+        finish.push(`${y.rib}mm 줄바늘로 오른쪽 앞단, 뒷목, 왼쪽 앞단을 따라 약 ${4 * Math.round(total / 4) + 2}코를 이어 줍고 ${neckRib} 고무뜨기를 ${R(3)}단 떠서 마무리해요. 폭 가운데 단에서 한쪽에 단춧구멍 5개를 고르게 내요.`);
         extraSts += total * R(3);
       } else {
-        finish.push(`${y.rib}mm 줄바늘로 목둘레에서 약 ${neckN}코를 주워 2×2 고무뜨기를 ${R(2.5)}단 뜨고, 머리가 들어가도록 느슨하게 덮어씌워요.${o.neck === 'v' && !card ? ' V 끝점에서는 겉면 단마다 가운데 3코를 1코로 모아 떠요.' : ''}`);
+        finish.push(`${y.rib}mm 줄바늘로 목둘레에서 약 ${neckN}코를 주워 ${neckRib} 고무뜨기를 ${R(2.5)}단 뜨고, 머리가 들어가도록 느슨하게 덮어씌워요.${o.neck === 'v' && !card ? ' V 끝점에서는 겉면 단마다 가운데 3코를 1코로 모아 떠요.' : ''}`);
         extraSts += neckN * R(2.5);
-        if (card) { finish.push(`앞단마다 ${y.rib}mm 바늘로 약 ${bandN}코씩 주워(4단에서 3코꼴) 2×2 고무뜨기를 ${R(kid ? 2.5 : 3)}단 떠요. 한쪽에는 가운데 단에서 단춧구멍 ${kid ? 5 : 6}개를 고르게 내요.`); extraSts += 2 * bandN * R(3); }
+        if (card) { finish.push(`앞단마다 ${y.rib}mm 바늘로 약 ${bandN}코씩 주워(4단에서 3코꼴) ${neckRib} 고무뜨기를 ${R(kid ? 2.5 : 3)}단 떠요. 한쪽에는 가운데 단에서 단춧구멍 ${kid ? 5 : 6}개를 고르게 내요.`); extraSts += 2 * bandN * R(3); }
       }
-      if (vest) { const a = 4 * Math.round((2 * armR * 0.75 + 2 * ahBo) / 4); finish.push('옆선을 꿰매요.', `진동마다 ${y.rib}mm 줄바늘로 약 ${a}코를 주워 2×2 고무뜨기를 ${R(2.5)}단 뜨고 덮어씌워요.`); extraSts += 2 * a * R(2.5); }
+      if (vest) { const a = 4 * Math.round((2 * armR * 0.75 + 2 * ahBo) / 4); finish.push('옆선을 꿰매요.', `진동마다 ${y.rib}mm 줄바늘로 약 ${a}코를 주워 ${neckRib} 고무뜨기를 ${R(2.5)}단 뜨고 덮어씌워요.`); extraSts += 2 * a * R(2.5); }
       else finish.push('소매 윗변의 가운데를 어깨선에 맞추고, 표시해 둔 두 자리 사이에 꿰매 달아요.', '소매 옆선부터 몸판 옆선까지 한 번에 꿰매요.');
+      if (hem === 'fold') finish.push(foldTxt(card ? '소매 끝' : vest ? '밑단' : '밑단과 소매 끝'));
       finish.push('남은 실 끝을 안쪽으로 숨겨요.');
-      dims.push(['가슴둘레', card ? r1(cmS(2 * B)) : r1(cmS(2 * B))], ['총장', r1(cmR(T))]);
-      if (!vest) { const s = pieces[pieces.length - 1]; dims.push(['화장', r1(cmS(B) / 2 + cmR(s.total))], ['소매통', r1(s.dim.w)]); } else dims.push(['어깨너비', r1(cmS(B - 2 * ah))], ['진동', r1(cmR(armR))]);
+      dims.push(['가슴둘레', card ? r1(cmS(2 * B)) : r1(cmS(2 * B))], ['총장', r1(cmR(T - hemEx))]);
+      if (!vest) { const s = pieces[pieces.length - 1]; dims.push(['화장', r1(cmS(B) / 2 + s.dim.h)], ['소매통', r1(s.dim.w)]); } else dims.push(['어깨너비', r1(cmS(B - 2 * ah))], ['진동', r1(cmR(armR))]);
     } else if (o.item === 'hat') {
       if (o.motif) notes.push('비니는 위로 갈수록 좁아져서 배색 그림은 넣지 않았어요.');
       if (o.cables) notes.push('비니에는 꽈배기를 아직 넣을 수 없어서 뺐어요.');
       const want = S(o.head * 0.9); let best = [1e9];
       for (let w = 6; w <= 10; w++) { let s = Math.max(4, 2 * Math.round(want / w / 2)); const e = Math.abs(w * s - want) + Math.abs(w - 8) * 0.1; if (e < best[0]) best = [e, w, s]; }
-      const [, w, s] = best, crown = 2 * (s - 1), H = R(o.head * 0.38), rib = R(o.head * 0.1), T = Math.max(H, rib + crown + 4), c0 = T - crown + 1;
+      const [, w, s] = best, crown = 2 * (s - 1), H = R(o.head * 0.38), rib = hemRows(R(o.head * 0.1)), T = Math.max(H + hemEx, rib + crown + 4), c0 = T - crown + 1;
       if (tex === 'rib2') { tex = 'rib1'; notes.push('비니는 1×1 고무뜨기로 바꿨어요. 정수리를 나누는 코수에 딱 맞아요.'); }
-      const p = new Piece('hat', `비니 (${w}등분 중 한 칸)`, s, T, { ribRows: rib, ribTex: 'rib1', tex, rep: w, circular: true });
+      const p = new Piece('hat', `비니 (${w}등분 중 한 칸)`, s, T, { ribRows: rib, ribTex: hem, hemEx, tex, rep: w, circular: true });
       for (let i = 0; i < s - 1; i++) p.dec(c0 + 2 * i, 0, 'L');
       const tx = { stock: '매 단 겉뜨기만', garter: '홀수 단은 겉뜨기, 짝수 단은 안뜨기', rib1: '1×1 고무뜨기 그대로', moss: '겉뜨기 1, 안뜨기 1을 매 단 엇갈리게' }[tex];
-      p.steps.push({ from: 0, to: 0, t: `${y.rib}mm 40cm 줄바늘로 ${w * s}코를 잡아 꼬이지 않게 원형으로 이어요. ${s}코마다 마커를 걸면 ${w}칸이 돼요.` },
-        { from: 1, to: rib, t: `1×1 고무뜨기를 ${rib}단 떠요. 원통뜨기라 늘 겉면만 보고 떠요.` },
-        { from: rib + 1, to: c0 - 1, t: `${y.needle}mm 바늘로 바꿔 ${c0 - 1}단까지 떠요. ${tx} 떠요.` },
+      p.steps.push({ from: 0, to: 0, t: `${hem === 'roll' ? y.needle : y.rib}mm 40cm 줄바늘로 ${w * s}코를 잡아 꼬이지 않게 원형으로 이어요. ${s}코마다 마커를 걸면 ${w}칸이 돼요.` },
+        { from: 1, to: rib, t: hemText(hem, y, w * s, rib, 1) },
+        { from: rib + 1, to: c0 - 1, t: `${onto}${c0 - 1}단까지 떠요. ${tx} 떠요.` },
         { from: c0, to: T, t: `정수리. ${c0}단부터 두 단마다, 각 칸의 마지막 2코를 겉뜨기로 모아 떠요. 한 번에 ${w}코씩 모두 ${s - 1}번 줄어 ${w}코가 남아요. 코가 적어지면 장갑바늘로 바꿔요.` },
         { from: T, to: T, t: `실을 20cm 남기고 잘라 남은 ${w}코에 두 번 통과시켜 꽉 조여요.` });
-      p.dim = { w: cmS(w * s), h: cmR(T), rib: cmR(rib) }; pieces.push(p);
+      p.dim = { w: cmS(w * s), h: cmR(T - hemEx), rib: cmR(rib - hemEx) }; pieces.push(p);
+      if (hem === 'fold') finish.push(foldTxt('끝단'));
       finish.push('실 끝을 안쪽으로 숨기고, 가볍게 물에 적셔 모양을 잡아 말려요.');
-      dims.push(['둘레 (늘어나기 전)', r1(cmS(w * s))], ['높이', r1(cmR(T))]);
+      dims.push(['둘레 (늘어나기 전)', r1(cmS(w * s))], ['높이', r1(cmR(T - hemEx))]);
     } else {
       let [w, h] = [o.w, o.h]; const it = o.item;
       if (it === 'cushion') { w -= 2; h -= 2; }
@@ -429,6 +448,6 @@
     ok.sort((a, b) => b.need - a.need); near.sort((a, b) => a.lack - b.lack);
     return { ok, near };
   }
-  const api = { fromStash, KINDS, TEXOF, DOLLS: DOLL.DOLLS, TALL: DOLL.TALL, YARNS, SIZES, BODY, HEADS, FLATS, ITEMS, TEX, GARMENT, make, spread, body };
+  const api = { fromStash, KINDS, TEXOF, DOLLS: DOLL.DOLLS, TALL: DOLL.TALL, YARNS, SIZES, BODY, HEADS, FLATS, ITEMS, TEX, HEMS, hemOf, GARMENT, make, spread, body };
   if (typeof module !== 'undefined') module.exports = api; else root.Knit = api;
 })(this);

@@ -36,6 +36,14 @@ for (const yarn of yarns) for (const tex in K.TEX) for (const stripe of [false, 
   for (const [, head] of K.HEADS) check({ ...base, item: 'hat', head, yarn, tex, stripe });
   for (const item in K.FLATS) for (const x of some) check({ ...base, ...x, item, w: K.FLATS[item][0], h: K.FLATS[item][1], yarn, tex, stripe });
 }
+// 끝단: 접거나 말리는 단을 더해도 완성 치수는 그대로인지
+for (const yarn of yarns) for (const hem in K.HEMS) for (const tex in K.TEX) {
+  for (const item in K.GARMENT) for (const g in K.SIZES) for (const [, chest] of K.SIZES[g]) for (const neck of ['round', 'v']) for (const sleeve of item === 'vest' ? ['long'] : ['long', 'short']) for (const x of some) {
+    const o = { ...base, ...x, item, group: g, chest, neck, sleeve, yarn, tex, hem }; check(o); let a, b; try { a = K.make(o); b = K.make({ ...o, hem: undefined }); } catch { continue; }
+    a.dims.forEach(([n, v], i) => assert(Math.abs(v - b.dims[i][1]) < 2.5, `${n} ${v} ${b.dims[i][1]} ${JSON.stringify(o)}`));
+  }
+  for (const [, head] of K.HEADS) check({ ...base, item: 'hat', head, yarn, tex, hem });
+}
 // 인형: 코수가 한 단에 6코씩만 바뀌고, 글 도안이 모든 단을 빠짐없이 설명하는지
 for (const item in K.DOLLS) for (const [tall] of K.TALL) for (const yarn of yarns) {
   let r; try { r = K.make({ ...base, item, tall, yarn }); } catch (e) { const k = `${item} ${tall} ${yarn}: ${e.message}`; thrown[k] = 1; continue; }

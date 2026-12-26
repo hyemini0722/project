@@ -42,8 +42,8 @@ return`<div style="position:absolute;inset:0;background:#fff"></div>`+at('left:1
 /* 6 */ '6. 무늬 그래픽':()=>{const b='#efe6dc',k='#4b352c',r='#d3a08f';
 const M=Array.from({length:17},(_,r)=>Array.from({length:17},(_,c)=>{const x=Math.abs(c-8),y=Math.abs(r-8),a=Math.min(x,y),b=Math.max(x,y);return a>=1&&a<=4&&b>=a+1&&b<=a+4||(!x&&!y)?'1':'0'}).join(''));
 const u=390/36,rows=[];const band=(y0,pat,c,w=1)=>pat.map((l,y)=>Array.from({length:36},(_,x)=>l[(x+w)%l.length]==='1'?`<path transform="translate(${x*u} ${(y0+y)*u})" fill="${c}" d="M${u/2} ${u*1.18}C${u*.12} ${u*.86} 0 ${u*.5} ${u*.08} ${u*.06}C${u*.36} ${u*.22} ${u/2} ${u*.5} ${u/2} ${u*1.18}C${u/2} ${u*.5} ${u*.64} ${u*.22} ${u*.92} ${u*.06}C${u} ${u*.5} ${u*.88} ${u*.86} ${u/2} ${u*1.18}Z"/>`:'').join('')).join('');
-const wide=M.map((l,y)=>l+((y===8)?'1':'0'));
-const art=`<svg viewBox="0 0 390 244" width="390" style="display:block;background:${k}">${band(0,['1'],'#5e453a')}${band(1,['1010'],r)}${band(3,wide,b,9)}${band(21,['1010'],r)}</svg>`;
+const wide=M.map((l,y)=>l+Array.from({length:7},(_,c)=>{const d=Math.abs(c-3)+Math.abs(y-8);return d===0||d===2?'1':'0'}).join(''));
+const art=`<svg viewBox="0 0 390 244" width="390" style="display:block;background:${k}">${band(0,['1'],'#5e453a')}${band(1,['1010'],r)}${band(3,wide,b,14)}${band(21,['1010'],r)}</svg>`;
 return`<div style="position:absolute;inset:0;background:${b}"></div>`+at('left:20px;top:20px',logo(k))+right(k)+at('left:0;top:78px',art)
 +at(`left:20px;top:336px;color:${k};font-size:35px;font-weight:700;line-height:1.2;letter-spacing:-.06em`,'사진 한 장이<br>뜨개 도안으로')
 +at('left:20px;right:20px;top:438px',`<span style="display:flex;align-items:center;justify-content:space-between;height:62px;padding:0 20px;background:${k};color:#fff;font-size:18px;font-weight:700">사진 올리기${ic('camera',26)}</span>`)

@@ -12,9 +12,9 @@ const sample = () => ({
   stash: [{ color: '#d9b3ae', yarn: 'dk', g: 120 }, { color: '#dccbb2', yarn: 'dk', g: 45 }, { color: '#a9b5ba', yarn: 'worsted', g: 80 }, { color: '#b7bca6', yarn: 'bulky', g: 130 }],
   needles: [4, 5, 6.5],
   proj: [
-    mk('p1', '라운드 스웨터', 'lilac', { size: '66', chest: 88, c0: '#9b7f95' }, { front: 122 }, 1),
+    mk('p1', '라운드 스웨터', 'lilac', { size: '66', chest: 88, c0: '#9b7f95' }, { back: 999, front: 122 }, 1),
     mk('p2', '왕코 목도리', 'orange', { item: 'scarf', w: 22, h: 150, tex: 'garter', yarn: 'super', c0: '#d8713a' }, { panel: 88 }, 2),
-    mk('p3', '긴 카디건', 'longcardi', { item: 'cardigan', length: 'long', neck: 'v', yarn: 'worsted', c0: '#e3dac8' }, { back: 34 }, 4),
+    mk('p3', '긴 카디건', 'longcardi', { item: 'cardigan', length: 'long', neck: 'v', yarn: 'worsted', c0: '#e3dac8' }, { back: 128 }, 4),
     mk('p4', '포근한 비니', null, { item: 'hat', yarn: 'worsted', c0: '#a9b5ba', c1: '#f3ebe2' }, { hat: 16 }, 6)],
   log: { [ago(5)]: 8, [ago(4)]: 3, [ago(3)]: 10, [ago(2)]: 6, [ago(1)]: 11 },
   gifts: [{ who: '엄마 생신', date: ago(-62), item: 'vest', p: 1 }, { who: '동생 졸업', date: ago(-50), item: 'hat', p: 0 }],
@@ -87,13 +87,13 @@ const own = y => D.stash.filter(s => s.yarn === y).reduce((n, s) => n + (+s.g ||
 /* ---------- 홈 ---------- */
 const MENU = [['camera', '사진으로', 'make'], ['yarn', '남은 실로', 'leftover'], ['ruler', '내 치수로', 'mine'], ['swatches', '배색 보기', 'colors'], ['users-three', '함께 뜨기', 'events'], ['hand-heart', '실 나눔', 'give'], ['gift', '선물 달력', 'gift'], ['book-open', '처음 뜨기', 'first']];
 A.menu = v => { if (v === 'mine') { Object.assign(draft(), fromPerson(D.me)); if (!K.GARMENT[draft().item]) setDraft('item', 'sweater'); go('size'); } else if (v === 'give') { ui.talk = '실 나눔'; go('together'); } else if (v === 'make') { go('make'); } else go(v); };
-const ring = p => { const v = Math.round(share(p) * 100); return `<button type="button" ${a('go', 'knit:' + p.id)}><span class="ring"><svg viewBox="0 0 80 80" width="80" height="80" fill="none" stroke-width="3"><circle cx="40" cy="40" r="38" stroke="var(--t)"/>${v ? `<circle cx="40" cy="40" r="38" stroke="var(--f)" stroke-linecap="round" pathLength="100" stroke-dasharray="${v} 100"/>` : ''}</svg>${thumb(p, ' r')}</span><b>${esc(p.name)}</b><small>${done(p)}단</small></button>`; };
+const ring = p => `<button type="button" ${a('go', 'knit:' + p.id)}>${grow(p.st.item, p.st.c0, share(p))}<b>${esc(p.name)}</b><small>${done(p)}단</small></button>`;
 const POP = [['bear', '앉은 곰 인형', { item: 'bear', c0: '#c9a28f', c1: '#f3ebe2' }], ['sweater', '기본 스웨터', { item: 'sweater' }], ['scarf', '도톰한 목도리', { item: 'scarf', yarn: 'bulky', tex: 'rib2', w: 22, h: 160 }], ['hat', '방울 비니', { item: 'hat', yarn: 'worsted' }], ['vest', '브이넥 조끼', { item: 'vest', neck: 'v' }], ['bag', '멍석 가방', { item: 'bag', tex: 'moss', w: 32, h: 34 }], ['coaster', '첫 컵받침', { item: 'coaster', tex: 'garter', w: 11, h: 11, yarn: 'worsted' }]];
 A.plan = i => { D.draft = { ...DEF, ...POP[i][2] }; D.notes = []; D.photo = null; keep(); go('pattern'); };
 V.home = () => { const on = act().slice(0, 4); return `<div class="hero">${heroArt()}<div class="r">${bag()}${ib('bell', '소식', 'go', 'news')}</div><div class="say"><h1>사진 한 장이면<br>도안이 나와요</h1><button type="button" class="btn" ${a('go', 'make')}>${ic('camera', 21)}사진 올리기</button></div></div>
 <label class="find">${ic('magnifying-glass', 22)}<input type="text" id="q" aria-label="도안 찾기" placeholder="스웨터, 인형, 목도리 찾기" enterkeyhint="search"></label><div id="found" class="pad"></div>
 <div class="menu">${MENU.map(([i, n, v]) => `<button type="button" ${a('menu', v)}>${ic(i, 34)}${n}</button>`).join('')}</div>
-<section class="sec"><div class="hd"><h2>뜨는 중 ${act().length}</h2><button type="button" ${a('tab', 'projects')}>모두 보기</button></div>${on.length ? `<div class="rings">${on.map(ring).join('')}</div>` : '<p class="note">아직 뜨는 작품이 없어요. 사진을 올리거나 아래 도안을 골라 시작해 보세요.</p>'}</section>
+<section class="sec"><div class="hd"><h2>${on.length ? '뜨다 만 것이 있어요' : '뜨는 중'}</h2><button type="button" ${a('tab', 'projects')}>모두 보기</button></div>${on.length ? `<div class="rings">${on.map(ring).join('')}</div>` : '<p class="note">아직 뜨는 작품이 없어요. 사진을 올리거나 아래 도안을 골라 시작해 보세요.</p>'}</section>
 <div class="pad" style="padding-top:20px"><button type="button" class="card" style="display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px" ${a('go', 'events')}>${line('scarf', 56, 2)}<span class="m" style="flex:1"><b>겨울 목도리 함께 뜨기</b><small>한 달에 하나, 같이 떠요</small></span><span class="c">${ic('caret-right', 22)}</span></button></div>
 <section class="sec"><div class="hd"><h2>이번 주 인기 도안</h2></div><div class="pop">${POP.map(([g, n], i) => `<button type="button" ${a('plan', i)}><span class="th">${line(g, 92, 1.7)}</span><b class="b">${n}</b></button>`).join('')}</div></section>
 <section class="sec"><div class="hd"><h2>내 도안에 맞는 실</h2><button type="button" ${a('go', 'shop')}>상점</button></div>${yarnGrid(fitYarn(), 3)}</section>`; };
